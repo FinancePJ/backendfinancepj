@@ -7,7 +7,6 @@ import com.cnpjmanager.auth.dto.RegisterRequest;
 import com.cnpjmanager.auth.entity.RefreshToken;
 import com.cnpjmanager.auth.repository.RefreshTokenRepository;
 import com.cnpjmanager.domain.enums.Role;
-import com.cnpjmanager.exception.BusinessException;
 import com.cnpjmanager.exception.DuplicateResourceException;
 import com.cnpjmanager.exception.UnauthorizedException;
 import com.cnpjmanager.security.JwtService;
@@ -24,8 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.UUID;
-import java.io.FileWriter;
-import java.io.IOException;
 
 /**
  * Serviço de autenticação.
@@ -54,69 +51,31 @@ public class AuthService {
         this.authenticationManager = authenticationManager;
     }
 
-    // #region agent log
-    private void debugLog(String hypothesisId, String location, String message, String data) {
-        try (FileWriter fw = new FileWriter("/app/.cursor/debug.log", true)) {
-            fw.write(String.format("{\"hypothesisId\":\"%s\",\"location\":\"%s\",\"message\":\"%s\",\"data\":\"%s\",\"timestamp\":%d}\n",
-                hypothesisId, location, message, data.replace("\"", "'"), System.currentTimeMillis()));
-        } catch (IOException e) { /* ignore */ }
-    }
-    // #endregion
-
     /**
      * Registra um novo usuário.
      */
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        // #region agent log
-        debugLog("H1", "AuthService:register:entry", "Register called", "email=" + request.getEmail());
-        // #endregion
         logger.info("Registrando novo usuário: {}", request.getEmail());
 
-        try {
-            // Verifica se email já existe
-            // #region agent log
-            debugLog("H2", "AuthService:register:checkEmail", "Checking if email exists", "");
-            // #endregion
-            if (userRepository.existsByEmail(request.getEmail())) {
-                throw new DuplicateResourceException("Usuário", "email", request.getEmail());
-            }
-            // #region agent log
-            debugLog("H2", "AuthService:register:emailOk", "Email check passed", "");
-            // #endregion
-
-            // Cria o usuário
-            User user = User.builder()
-                    .nome(request.getNome())
-                    .email(request.getEmail().toLowerCase())
-                    .senha(passwordEncoder.encode(request.getSenha()))
-                    .role(Role.USER)
-                    .ativo(true)
-                    .build();
-
-            // #region agent log
-            debugLog("H3", "AuthService:register:beforeSaveUser", "About to save user", "");
-            // #endregion
-            userRepository.save(user);
-            // #region agent log
-            debugLog("H3", "AuthService:register:afterSaveUser", "User saved", "userId=" + user.getId());
-            // #endregion
-            logger.info("Usuário registrado com sucesso: {}", user.getId());
-
-            // #region agent log
-            debugLog("H4", "AuthService:register:beforeGenResponse", "Generating auth response", "");
-            // #endregion
-            AuthResponse response = generateAuthResponse(user);
-            // #region agent log
-            debugLog("H4", "AuthService:register:success", "Register completed", "");
-            // #endregion
-            return response;
-        } catch (Exception e) {
-            // #region agent log
-            debugLog("ERROR", "AuthService:register:exception", "Exception caught", "type=" + e.getClass().getSimpleName() + ",msg=" + e.getMessage());
-            // #endregion
-            throw e;
+        // Verifica se email já existe
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new DuplicateResourceException("Usuário", "email", request.getEmail());
         }
+
+        // Cria o usuário
+        User user = User.builder()
+                .nome(request.getNome())
+                .email(request.getEmail().toLowerCase())
+                .senha(passwordEncoder.encode(request.getSenha()))
+                .role(Role.USER)
+                .ativo(true)
+                .build();
+
+        userRepository.save(user);
+        logger.info("Usuário registrado com sucesso: {}", user.getId());
+
+        return generateAuthResponse(user);
     }
 
     /**
@@ -191,44 +150,21 @@ public class AuthService {
      * Gera a resposta de autenticação com tokens.
      */
     private AuthResponse generateAuthResponse(User user) {
-        // #region agent log
-        debugLog("H4", "AuthService:generateAuthResponse:entry", "Generating tokens", "userId=" + user.getId());
-        // #endregion
-        try {
-            // #region agent log
-            debugLog("H1", "AuthService:generateAuthResponse:beforeJwt", "About to generate JWT", "");
-            // #endregion
-            String accessToken = jwtService.generateAccessToken(user);
-            // #region agent log
-            debugLog("H1", "AuthService:generateAuthResponse:afterJwt", "JWT generated ok", "tokenLen=" + accessToken.length());
-            // #endregion
+        String accessToken = jwtService.generateAccessToken(user);
+        RefreshToken refreshToken = createRefreshToken(user);
 
-            // #region agent log
-            debugLog("H5", "AuthService:generateAuthResponse:beforeRefresh", "Creating refresh token", "");
-            // #endregion
-            RefreshToken refreshToken = createRefreshToken(user);
-            // #region agent log
-            debugLog("H5", "AuthService:generateAuthResponse:afterRefresh", "Refresh token created", "tokenId=" + refreshToken.getId());
-            // #endregion
-
-            return AuthResponse.builder()
-                    .accessToken(accessToken)
-                    .refreshToken(refreshToken.getToken())
-                    .tipo("Bearer")
-                    .expiresIn(jwtService.getAccessTokenExpiration() / 1000)
-                    .usuario(AuthResponse.UserInfo.builder()
-                            .id(user.getId())
-                            .nome(user.getNome())
-                            .email(user.getEmail())
-                            .role(user.getRole().name())
-                            .build())
-                    .build();
-        } catch (Exception e) {
-            // #region agent log
-            debugLog("ERROR", "AuthService:generateAuthResponse:exception", "Exception in token gen", "type=" + e.getClass().getSimpleName() + ",msg=" + e.getMessage());
-            // #endregion
-            throw e;
-        }
+        return AuthResponse.builder()
+                .accessToken(accessToken)
+                .refreshToken(refreshToken.getToken())
+                .tipo("Bearer")
+                .expiresIn(jwtService.getAccessTokenExpiration() / 1000)
+                .usuario(AuthResponse.UserInfo.builder()
+                        .id(user.getId())
+                        .nome(user.getNome())
+                        .email(user.getEmail())
+                        .role(user.getRole().name())
+                        .build())
+                .build();
     }
 
     /**

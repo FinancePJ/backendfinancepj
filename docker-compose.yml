@@ -22,6 +22,4 @@ services:
       - SIMPLES_LIMITE_ANUAL=${SIMPLES_LIMITE_ANUAL:-4800000.00}
       # CORS - URLs permitidas separadas por vírgula
       - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-*}
-    volumes:
-      - ./.cursor:/app/.cursor
     restart: unless-stopped
