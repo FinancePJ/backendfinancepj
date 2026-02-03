@@ -1,0 +1,364 @@
+### CNPJ Manager API - Exemplos de Requisições
+### Use com a extensão REST Client do VS Code ou similar
+
+@baseUrl = http://localhost:8080/api
+@token = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+### ═══════════════════════════════════
+### AUTENTICAÇÃO
+### ═══════════════════════════════════
+
+### Cadastro de Usuário
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "nome": "João Silva",
+  "email": "joao@email.com",
+  "senha": "senha123"
+}
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "joao@email.com",
+  "senha": "senha123"
+}
+
+### Refresh Token
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "550e8400-e29b-41d4-a716-446655440000"
+}
+
+### Logout
+POST {{baseUrl}}/auth/logout
+Authorization: {{token}}
+
+### ═══════════════════════════════════
+### USUÁRIO
+### ═══════════════════════════════════
+
+### Obter Perfil
+GET {{baseUrl}}/users/me
+Authorization: {{token}}
+
+### Atualizar Perfil
+PUT {{baseUrl}}/users/me
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "nome": "João da Silva"
+}
+
+### Alterar Senha
+PUT {{baseUrl}}/users/me
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "senhaAtual": "senha123",
+  "novaSenha": "novaSenha456"
+}
+
+### ═══════════════════════════════════
+### CNPJ
+### ═══════════════════════════════════
+
+### Criar CNPJ (MEI)
+POST {{baseUrl}}/cnpjs
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "razaoSocial": "João Silva MEI",
+  "nomeFantasia": "JS Consultoria",
+  "cnpj": "12.345.678/0001-90",
+  "tipoCnpj": "MEI",
+  "regimeTributario": "MEI",
+  "dataAbertura": "2023-01-15"
+}
+
+### Criar CNPJ (Simples)
+POST {{baseUrl}}/cnpjs
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "razaoSocial": "Tech Solutions LTDA",
+  "nomeFantasia": "Tech Solutions",
+  "cnpj": "98.765.432/0001-10",
+  "tipoCnpj": "MICROEMPRESA",
+  "regimeTributario": "SIMPLES",
+  "dataAbertura": "2022-06-01"
+}
+
+### Listar CNPJs (paginado)
+GET {{baseUrl}}/cnpjs?page=0&size=10
+Authorization: {{token}}
+
+### Listar Todos os CNPJs
+GET {{baseUrl}}/cnpjs/all
+Authorization: {{token}}
+
+### Buscar CNPJ por ID
+GET {{baseUrl}}/cnpjs/1
+Authorization: {{token}}
+
+### Atualizar CNPJ
+PUT {{baseUrl}}/cnpjs/1
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "razaoSocial": "João Silva MEI Atualizado",
+  "nomeFantasia": "JS Consultoria Digital",
+  "cnpj": "12.345.678/0001-90",
+  "tipoCnpj": "MEI",
+  "regimeTributario": "MEI",
+  "dataAbertura": "2023-01-15"
+}
+
+### Excluir CNPJ
+DELETE {{baseUrl}}/cnpjs/1
+Authorization: {{token}}
+
+### Saúde do CNPJ (Score)
+GET {{baseUrl}}/cnpjs/1/saude
+Authorization: {{token}}
+
+### ═══════════════════════════════════
+### CLIENTES
+### ═══════════════════════════════════
+
+### Criar Cliente
+POST {{baseUrl}}/cnpjs/1/clientes
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "nome": "Empresa ABC LTDA",
+  "documento": "11.222.333/0001-44",
+  "email": "contato@empresaabc.com",
+  "telefone": "(11) 99999-9999"
+}
+
+### Listar Clientes
+GET {{baseUrl}}/cnpjs/1/clientes?page=0&size=10
+Authorization: {{token}}
+
+### Buscar Cliente por ID
+GET {{baseUrl}}/cnpjs/1/clientes/1
+Authorization: {{token}}
+
+### Atualizar Cliente
+PUT {{baseUrl}}/cnpjs/1/clientes/1
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "nome": "Empresa ABC LTDA Atualizada",
+  "documento": "11.222.333/0001-44",
+  "email": "novo@empresaabc.com",
+  "telefone": "(11) 88888-8888"
+}
+
+### ═══════════════════════════════════
+### RECEITAS
+### ═══════════════════════════════════
+
+### Criar Receita
+POST {{baseUrl}}/cnpjs/1/receitas
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "valor": 5000.00,
+  "data": "2024-01-15",
+  "descricao": "Consultoria de TI - Janeiro",
+  "clienteId": 1
+}
+
+### Criar Receita sem Cliente
+POST {{baseUrl}}/cnpjs/1/receitas
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "valor": 2500.00,
+  "data": "2024-01-20",
+  "descricao": "Serviço avulso"
+}
+
+### Listar Receitas
+GET {{baseUrl}}/cnpjs/1/receitas?page=0&size=10&sort=data,desc
+Authorization: {{token}}
+
+### Listar Receitas por Período
+GET {{baseUrl}}/cnpjs/1/receitas/periodo?inicio=2024-01-01&fim=2024-01-31
+Authorization: {{token}}
+
+### Resumo de Receitas
+GET {{baseUrl}}/cnpjs/1/receitas/resumo?ano=2024&mes=1
+Authorization: {{token}}
+
+### ═══════════════════════════════════
+### DESPESAS
+### ═══════════════════════════════════
+
+### Criar Despesa
+POST {{baseUrl}}/cnpjs/1/despesas
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "categoria": "INTERNET",
+  "valor": 150.00,
+  "data": "2024-01-10",
+  "descricao": "Mensalidade de internet"
+}
+
+### Criar Despesa - Aluguel
+POST {{baseUrl}}/cnpjs/1/despesas
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "categoria": "ALUGUEL",
+  "valor": 800.00,
+  "data": "2024-01-05",
+  "descricao": "Aluguel do coworking"
+}
+
+### Listar Despesas
+GET {{baseUrl}}/cnpjs/1/despesas?page=0&size=10
+Authorization: {{token}}
+
+### Listar Despesas por Período
+GET {{baseUrl}}/cnpjs/1/despesas/periodo?inicio=2024-01-01&fim=2024-01-31
+Authorization: {{token}}
+
+### Resumo de Despesas
+GET {{baseUrl}}/cnpjs/1/despesas/resumo?ano=2024&mes=1
+Authorization: {{token}}
+
+### Comparativo Receitas vs Despesas
+GET {{baseUrl}}/cnpjs/1/despesas/comparativo?ano=2024&mes=1
+Authorization: {{token}}
+
+### ═══════════════════════════════════
+### NOTAS FISCAIS
+### ═══════════════════════════════════
+
+### Registrar Nota Fiscal Emitida
+POST {{baseUrl}}/cnpjs/1/notas-fiscais
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "empresaContratante": "Empresa XYZ LTDA",
+  "valor": 5000.00,
+  "dataEmissao": "2024-01-15",
+  "tipo": "EMITIDA",
+  "condicoes": "Pagamento em 30 dias via PIX"
+}
+
+### Registrar Nota Fiscal Recebida
+POST {{baseUrl}}/cnpjs/1/notas-fiscais
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "empresaContratante": "Fornecedor ABC",
+  "valor": 500.00,
+  "dataEmissao": "2024-01-10",
+  "tipo": "RECEBIDA",
+  "condicoes": "Material de escritório"
+}
+
+### Listar Notas Fiscais
+GET {{baseUrl}}/cnpjs/1/notas-fiscais?page=0&size=10
+Authorization: {{token}}
+
+### Listar por Tipo (Emitidas)
+GET {{baseUrl}}/cnpjs/1/notas-fiscais/tipo/EMITIDA
+Authorization: {{token}}
+
+### Listar por Tipo (Recebidas)
+GET {{baseUrl}}/cnpjs/1/notas-fiscais/tipo/RECEBIDA
+Authorization: {{token}}
+
+### ═══════════════════════════════════
+### SIMULADOR DE IMPOSTOS
+### ═══════════════════════════════════
+
+### Simular Impostos - Mensal
+POST {{baseUrl}}/cnpjs/1/impostos/simular
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "ano": 2024,
+  "mes": 6
+}
+
+### Simular Impostos - Anual
+POST {{baseUrl}}/cnpjs/1/impostos/simular
+Authorization: {{token}}
+Content-Type: application/json
+
+{
+  "ano": 2024
+}
+
+### ═══════════════════════════════════
+### ALERTAS
+### ═══════════════════════════════════
+
+### Listar Alertas
+GET {{baseUrl}}/cnpjs/1/alertas?page=0&size=10
+Authorization: {{token}}
+
+### Listar Alertas Não Lidos
+GET {{baseUrl}}/cnpjs/1/alertas/nao-lidos
+Authorization: {{token}}
+
+### Contar Alertas Não Lidos
+GET {{baseUrl}}/cnpjs/1/alertas/count
+Authorization: {{token}}
+
+### Marcar Alerta como Lido
+PUT {{baseUrl}}/cnpjs/1/alertas/1/lido
+Authorization: {{token}}
+
+### Marcar Todos como Lidos
+PUT {{baseUrl}}/cnpjs/1/alertas/marcar-todos-lidos
+Authorization: {{token}}
+
+### ═══════════════════════════════════
+### TIMELINE CONTÁBIL
+### ═══════════════════════════════════
+
+### Listar Eventos da Timeline
+GET {{baseUrl}}/cnpjs/1/timeline?page=0&size=20
+Authorization: {{token}}
+
+### Listar Eventos por Período
+GET {{baseUrl}}/cnpjs/1/timeline/periodo?inicio=2024-01-01&fim=2024-01-31
+Authorization: {{token}}
+
+### Listar Eventos por Tipo
+GET {{baseUrl}}/cnpjs/1/timeline/tipo/RECEITA_CRIADA
+Authorization: {{token}}
+
+### ═══════════════════════════════════
+### HEALTH CHECK
+### ═══════════════════════════════════
+
+### Verificar Status da API
+GET {{baseUrl}}/health

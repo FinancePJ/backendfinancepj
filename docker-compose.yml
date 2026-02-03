@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  # Aplicação Spring Boot
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cnpj-manager-api
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      # JWT (valores padrão se não definidos no .env)
+      - JWT_SECRET=${JWT_SECRET:-bWluaGEtY2hhdmUtc2VjcmV0YS1zdXBlci1zZWd1cmEtcGFyYS1qd3QtMjU2LWJpdHMtbWluaW1v}
+      - JWT_ACCESS_EXPIRATION=${JWT_ACCESS_EXPIRATION:-900000}
+      - JWT_REFRESH_EXPIRATION=${JWT_REFRESH_EXPIRATION:-604800000}
+      # Configuração de impostos
+      - MEI_DAS_FIXO=${MEI_DAS_FIXO:-71.60}
+      - MEI_LIMITE_ANUAL=${MEI_LIMITE_ANUAL:-81000.00}
+      - SIMPLES_LIMITE_ANUAL=${SIMPLES_LIMITE_ANUAL:-4800000.00}
+      # CORS - URLs permitidas separadas por vírgula
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-*}
+    volumes:
+      - ./.cursor:/app/.cursor
+    restart: unless-stopped
